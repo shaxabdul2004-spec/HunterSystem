@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function mine(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // One document per player. Only the owner can read, change or delete it.
+    // r grows by exactly 1 with every save, so an old copy can never overwrite a newer one.
+    function saveOk(d) {
+      return d.keys().hasOnly(['r', 'u', 'lv', 'xp', 's', 'at'])
+        && d.keys().hasAll(['r', 'u', 'lv', 'xp', 's', 'at'])
+        && d.r is int && d.u is int && d.lv is number && d.xp is number
+        && d.s is string && d.s.size() < 900000
+        && d.at == request.time;
+    }
+    match /players/{uid} {
+      allow get, delete: if mine(uid);
+      allow create: if mine(uid) && saveOk(request.resource.data) && request.resource.data.r == 1;
+      allow update: if mine(uid) && saveOk(request.resource.data)
+        && request.resource.data.r == resource.data.r + 1;
+
+      // Automatic copies: 7 by weekday, 4 by week.
+      match /backups/{id} {
+        allow read, delete: if mine(uid);
+        allow create, update: if mine(uid) && id.matches('^(d[0-6]|w[0-3])$')
+          && request.resource.data.keys().hasOnly(['d', 'u', 'lv', 'xp', 's'])
+          && request.resource.data.d is string && request.resource.data.d.size() <= 10
+          && request.resource.data.s is string && request.resource.data.s.size() < 900000;
+      }
+    }
+    // Everything else is closed.
+  }
+}
