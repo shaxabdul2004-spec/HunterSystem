@@ -33,8 +33,10 @@ Only the owner of an account can read these through the app. The owner of the Fi
 
 ## Files
 
-`index.html` is the app, `lang/` the translations, `img/` the pictures, `config.js` the Firebase keys, `cloud.js` the sign-in and saving code. `cloud.js` is built from `src/cloud.src.js`:
+`index.html` is the app, `lang/` the translations, `img/` the pictures, `icons/` the logo and the share picture, `config.js` the Firebase keys, `cloud.js` the sign-in and saving code. `cloud.js` is built from `src/cloud.src.js`:
 
 ```bash
 npm install firebase esbuild && npx esbuild src/cloud.src.js --bundle --minify --format=iife --target=es2020 --define:__TEST__=false --outfile=cloud.js
 ```
+
+If the site's address changes, update the `og:url` and `og:image` addresses near the top of `index.html`, or shared links will lose their picture.
