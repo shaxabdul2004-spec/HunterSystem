@@ -888,9 +888,10 @@ html .setc.ok small,html .setc.ok em,html .setc.lo small,html .setc.lo em,html .
    Они превращают тёмную обводку в белую, а тёмный текст в светлый. Фильтры и средние тона почти не трогают,
    поэтому контуры здесь — тени, а пустые ячейки — серо-синие, а не полупрозрачные белые. */
 .du-vs{-webkit-text-stroke:0;filter:drop-shadow(3px 0 0 #07080e) drop-shadow(-3px 0 0 #07080e) drop-shadow(0 3px 0 #07080e) drop-shadow(0 -3px 0 #07080e)}
-.quest-ph .ring text{stroke:none;filter:drop-shadow(1.6px 0 0 #0a0406) drop-shadow(-1.6px 0 0 #0a0406) drop-shadow(0 1.6px 0 #0a0406) drop-shadow(0 -1.6px 0 #0a0406)}
+/* Safari не умеет фильтры внутри SVG, поэтому приёмы для SVG — только для Samsung (html.sam) */
+.sam .quest-ph .ring text{stroke:none;filter:drop-shadow(1.6px 0 0 #0a0406) drop-shadow(-1.6px 0 0 #0a0406) drop-shadow(0 1.6px 0 #0a0406) drop-shadow(0 -1.6px 0 #0a0406)}
 /* Рисуем негатив и переворачиваем фильтром: чёрное с белым браузер не трогает, а на экране выходит белое с чёрным */
-.rb text{fill:#f8f7f1;filter:invert(1)}
+.sam .rb text{fill:#f8f7f1;filter:invert(1)}
 .chip{background:#000;color:#fff!important;border-color:#f8f7f1;filter:invert(1)}
 .du-r{background:#07080e}
 .du-r i{mix-blend-mode:normal;filter:grayscale(1) contrast(1.35) brightness(.5) sepia(1) hue-rotate(215deg) saturate(2.6)}
@@ -903,6 +904,13 @@ html .setc.ok small,html .setc.ok em,html .setc.lo small,html .setc.lo em,html .
 /* iPhone: Safari показывает страницу и над шапкой, под часами, — закрываем это место */
 header.top{overflow:visible}
 header.top::after{content:'';position:absolute;left:0;right:0;bottom:100%;height:160px;background:#04060d;pointer-events:none}
+/* колесо: кнопка по центру под колесом */
+.wbox .btn.full{display:block;text-align:center}
+.wbox .how{margin-top:14px}
+.sam #whl path{stroke:none}
+.sam .wheel svg>circle:last-of-type{fill:#f8f7f1;stroke:#002c94;filter:invert(1)}
+.sam .wptr{border:0;width:26px;height:24px;background:#000;clip-path:polygon(0 0,100% 0,50% 100%);filter:invert(1)}
+.sam .wbox .btn.pri:not(:disabled){background:#002c94;color:#fff;filter:invert(1)}
 </style></head><div id="fx" aria-hidden="true"></div><div id="app"></div><div id="ov"></div><div id="toasts"></div><div id="tm"></div>
 <script id="state" type="application/json">null</script>
 <script id="main">{
@@ -1210,6 +1218,7 @@ addEventListener('storage',e=>{if(e.key===CKEY&&e.newValue&&!CM&&!CU&&!AF)locati
    sw.js хранит всю версию приложения. Новая версия качается сама и включается по кнопке или при следующем запуске.
    IP — разрешение браузера показать окно установки (Android, компьютер). На iPhone такого нет: показываем шаги.
    На iPhone установленное приложение хранит данные отдельно от Safari, поэтому гостю сначала предлагаем аккаунт. */
+if(/SamsungBrowser/i.test(navigator.userAgent))document.documentElement.classList.add('sam');
 let IP=null,upW=null,upGo=false;
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1220,9 +1229,14 @@ function insCard(){let h=false;try{h=!!localStorage.getItem(KEY+'-noins')}catch(
 function insRun(){if(mOpen)nextM();if(IP){const p=IP;IP=null;p.prompt();p.userChoice.catch(()=>{}).then(()=>{if(!mOpen)render()});return}
 if(isIOS()&&cOn()&&!CU){modal($t('<div class="wh">СНАЧАЛА АККАУНТ</div><p>На iPhone и iPad установленное приложение хранит прогресс отдельно от браузера. С аккаунтом он появится и там: после установки просто войди.</p>'),[{t:$t('Создать аккаунт'),cls:'pri',f:()=>{setTimeout(()=>acOpen('up'),0)}},{t:$t('Установить без аккаунта'),f:()=>{setTimeout(insHow,0)}}]);return}insHow()}
 function insHow(){modal($t('<div class="wh">УСТАНОВКА НА IPHONE</div><ol class="ins"><li>Открой этот сайт в Safari.</li><li>Нажми кнопку «Поделиться»: квадрат со стрелкой вверх.</li><li>Выбери «На экран „Домой“» и нажми «Добавить».</li></ol>')+(CU?$t('<p class="sub">Потом открой приложение и войди в свой аккаунт.</p>'):$t('<p class="sub">Прогресс из браузера туда сам не перейдёт.</p>')),[{t:$t('Понятно'),cls:'pri'}])}
+/* Новая версия включается сама: сразу после запуска, пока ничего не нажато, или когда приложение свернули. Иначе — полоска с кнопкой. */
+let upTouch=false;['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{upTouch=true},{once:true,capture:true}));
+const upFree=()=>!TM&&!mOpen&&!document.querySelector('#ac')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+function upRun(){if(upGo||!upW)return;upGo=true;save(false);upW.postMessage('update');setTimeout(()=>location.reload(),4000)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&upW&&booted&&upFree()&&!spinning)upRun()});
 function upBar(){if(document.getElementById('upb'))return;const d=document.createElement('div');d.id='upb';d.setAttribute('role','status');d.innerHTML=$t('<span>Вышла новая версия</span><button class="btn pri" data-a="upNow">Обновить</button>');document.body.appendChild(d)}
 if('serviceWorker'in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){const go=()=>navigator.serviceWorker.register('sw.js').then(g=>{
-const wait=()=>{if(g.waiting&&navigator.serviceWorker.controller){upW=g.waiting;upBar()}};wait();
+const wait=()=>{if(g.waiting&&navigator.serviceWorker.controller){upW=g.waiting;if(booted&&!upTouch&&upFree())upRun();else upBar()}};wait();
 g.addEventListener('updatefound',()=>{const n=g.installing;if(n)n.addEventListener('statechange',()=>{if(n.state==='installed')wait()})});
 let t=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-t>36e5){t=Date.now();g.update().catch(()=>{})}});
 return navigator.serviceWorker.ready}).then(g=>{const c=navigator.connection;if(isApp()||!(c&&c.saveData))setTimeout(()=>{if(g.active)g.active.postMessage('fill')},isApp()?0:4000)}).catch(()=>{});
@@ -1235,6 +1249,8 @@ function hueCard(){let h=false;try{h=!!localStorage.getItem(KEY+'-nohue')}catch(
 let wlC=null;const wlW=t=>{wlC=wlC||document.createElement('canvas').getContext('2d');wlC.font='italic 900 100px '+(getComputedStyle(document.documentElement).getPropertyValue('--fd')||'sans-serif');return wlC.measureText(t).width/100+.12};
 function wheelLabel(t,i){if(typeof LD!=='undefined'&&LD)t=lgText(t);const fit=(s,r,m)=>{let z=m;while(z>7&&z*wlW(s)>2*(r-z*.42)*.414-7)z-=.5;return z},ln=(s,r,z)=>'<text x="100" y="'+f1(100-r)+'" text-anchor="middle" dominant-baseline="central" font-weight="900" font-size="'+z+'" fill="#fff">'+s+'</text>';
 let o=ln(t,72,fit(t,72,17));const k=t.lastIndexOf(' ');if(k>0&&fit(t,72,17)<13){const a=t.slice(0,k),b=t.slice(k+1),z=Math.min(fit(a,79,15),fit(b,64,15));o=ln(a,79,z)+ln(b,64,z)}return '<g transform="rotate('+((i+.5)*45)+' 100 100)">'+o+'</g>'}
+/* размер надписей колеса зависит от шрифта: когда он загрузился, рисуем ещё раз */
+if(document.fonts&&document.fonts.load)Promise.all([String.fromCharCode(1046),'a'].map(t=>document.fonts.load("italic 900 20px 'Sofia Sans Extra Condensed'",t))).then(()=>{if(booted&&!mOpen&&!TM&&!spinning&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))render();else{const g=document.getElementById('whl');if(g&&!spinning)g.querySelectorAll(':scope>g').forEach((e,i)=>{e.outerHTML=wheelLabel(WHEEL[i].t,i)})}}).catch(()=>{});
 /* ---------- вход в Систему: имя, уровень, снаряжение, цель, срок ---------- */
 let HL=null;
 function hello(){HL={s:0,n:S.name,l:'',e:'',g:'',t:'',w:0,to:''};modal('<div id="hl">'+hlHtml()+'</div>',[],'hlm')}
@@ -1670,7 +1686,7 @@ status(){const ri=rankIdx(S.level),R=RANKS[ri],n=need(S.level),[qa,qt]=qProg(),g
 return '<section class="win'+(tRar(S.title)===5?' phx-aura':'')+'" style="--ln:'+R.c+';--lnd:'+R.c+'59"><div class="artbox">'+heroArt(1)+'<div class="ovt"><span class="chip">'+(S.streak?$t('Серия: ')+S.streak+$t(' дн.'):$t('Серия не начата'))+'</span>'+rankBadge(ri,58)+$t('</div><div class="ovl"><div class="lvo"><small>УРОВЕНЬ</small><b>')+S.level+'</b></div></div>'+(S.pet?'<div class="hpet" data-a="petTap"><div class="medal" style="--rc:'+RAR[(PETS.find(x=>x.id===S.pet)||{r:0}).r].c+'">'+petSvg(S.pet)+'</div></div>':'')+'</div><div class="nm">'+esc(S.name)+$t('</div><div class="tt">Титул: ')+ttlSpan(S.title)+$t('</div><div class="rk">Ранг охотника: <b style="--rc:')+R.c+';min-width:0;height:auto;border:0;box-shadow:none;font-size:16px;padding:0">'+R.r+'</b></div><div style="margin-top:14px" class="bar"><i style="width:'+pct(S.xp,n)+$t('%"></i></div><div class="xpn"><span>Опыт ')+S.xp+' / '+n+$t('</span><span>до LV.')+(S.level+1)+': '+(n-S.xp)+'</span></div><div class="kv"><div><b>'+S.streak+$t('</b><small>серия дней</small></div><div><b>')+S.todayXp+$t('</b><small>опыт сегодня</small></div><div><b>')+S.totalXp+$t('</b><small>опыт всего</small></div></div><button class="btn full" style="margin-top:12px" data-a="card">Карточка охотника</button></section>')+(S.points?$t('<button class="pts" data-a="ptsGo"><span>Свободные очки характеристик.<br>Распредели их</span><b>')+S.points+'</b></button>':'')+hueCard()+goalHtml()+(acCard()||insCard())
 +(()=>{const p=PETS.find(x=>x.id===S.pet),ab=allBuffs(),abl=Object.keys(ab).map(k=>'<span>'+btxt({[k]:ab[k]})+'</span>').join('')+(boostOn()?$t('<span>Эликсир ×1.5 · ')+boostMin()+$t(' мин</span>'):'');if(!p)return $t('<section class="win"><div class="wh">СПУТНИК<span>нет</span></div><div class="comp"><div class="stage" style="--rc:#4a5a78" data-a="stab" data-x="pets"><div class="pimg pi-fox lockpet" style="background-position:48% 38%"></div><div class="lockq">?</div></div><div><p class="pname">Спутника пока нет</p><p class="sub" style="margin:6px 0 12px">Питомцы украшают профиль и дают бонусы: больше опыта, маны, урона по рейду.</p><button class="btn pri" data-a="stab" data-x="pets">Выбрать в Лавке</button></div></div>')+(abl?'<div class="abf">'+abl+'</div>':'')+'</section>';const R=RAR[p.r];return '<section class="win" style="--ln:'+R.c+';--lnd:'+R.c+$t('59"><div class="wh">СПУТНИК<span>')+(tapsLeft()?$t('погладь меня ♥'):$t('наглажен'))+'</span></div><div class="comp"><div data-a="petTap">'+petStage(p)+'</div><div><p class="pname">'+p.n+'</p><span class="rar" style="--rc:'+R.c+'">'+R.n.toUpperCase()+'</span><div class="bf">'+btxt(p.b)+'</div>'+giftHtml(p)+(p.boss?adaptHtml():'')+'<p class="say">'+p.say+'</p>'+bondHtml(p)+'</div></div>'+(abl?'<div class="abf">'+abl+'</div>':'')+'</section>'})()
 +storyHtml()
-+(()=>{const free=freeSpin();return $t('<section class="win" style="--ln:#ffd36b;--lnd:rgba(255,211,107,.4)"><div class="wh">КОЛЕСО ФОРТУНЫ<span>')+(free?$t('бесплатно сегодня'):$t('ещё раз — 40 маны'))+'</span></div><div class="wbox">'+wheelSvg()+$t('<div class="wtx"><p class="sub" style="margin:0 0 10px">Каждый день — одно бесплатное вращение. Мана, опыт, эликсиры, свитки и редкий джекпот +250 маны.</p><button class="btn pri full" data-a="spin" id="spinb" ')+(!free&&S.stones<40?'disabled':'')+'>'+(free?$t('Крутить бесплатно'):$t('Крутить за ')+stoneIco(15)+' 40')+'</button></div></div></section>'})()
++(()=>{const free=freeSpin();return $t('<section class="win" style="--ln:#ffd36b;--lnd:rgba(255,211,107,.4)"><div class="wh">КОЛЕСО ФОРТУНЫ<span>')+(free?$t('бесплатно сегодня'):$t('ещё раз — 40 маны'))+'</span></div><div class="wbox">'+wheelSvg()+'<div class="wtx"><button class="btn pri full" data-a="spin" id="spinb" '+(!free&&S.stones<40?'disabled':'')+'>'+(free?$t('Крутить бесплатно'):$t('Крутить за ')+stoneIco(15)+' 40')+$t('</button><details class="how"><summary>Что можно выиграть</summary><p class="sub">Каждый день — одно бесплатное вращение. Мана, опыт, эликсиры, свитки и редкий джекпот +250 маны.</p></details></div></div></section>')})()
 +$t('<section class="win"><div class="wh">БОЕВАЯ МОЩЬ<span>')+stoneIco(14)+' '+S.stones+$t(' маны</span></div><div class="pw"><b>')+power()+$t('</b><small>уровень, характеристики, врата и рейды</small></div>')+radar(R.c)+(boostOn()?$t('<p class="rew ctr" style="margin:6px 0 0">Эликсир усиления активен: опыт ×1.5 ещё ')+boostMin()+$t(' мин</p>'):'')+'</section>'
 +$t('<section class="win" id="stats"><div class="wh">ХАРАКТЕРИСТИКИ<span>')+(S.points?$t('Свободно: ')+S.points:'')+'</span></div>'+Object.keys(STN).map(k=>'<div class="st"><span>'+STN[k]+'</span><b>'+S.stats[k]+'</b>'+(S.points?'<div class="pt2"><button class="btn sq" data-a="sp" data-x="'+k+$t('" aria-label="Повысить ')+STN[k]+'">+</button>'+(S.points>=5?'<button class="btn sq" style="font-size:20px" data-a="sp" data-x="'+k+$t('" data-y="5" aria-label="Повысить ')+STN[k]+$t(' на 5">+5</button>'):'')+'</div>':'<span></span>')+(k!=='wil'?'<div class="bar sm"><i style="width:'+S.sp[k]+'%"></i></div>':'')+statHtml(k)+$t('<small>Растёт: ')+STD[k]+'</small></div>').join('')+'</section>'
 +$t('<section class="win"><div class="wh">СЕГОДНЯ<span class="cd">')+untilMid()+'</span></div><div class="qh"><b>'+(S.quest.kind==='train'?$t('Тренировка · ')+PLAN[S.quest.d].n:$t('Пресс · день отдыха'))+'</b><span class="'+(S.quest.claimed?'dn':'')+'">'+(S.quest.claimed?$t('выполнен'):S.quest.kind==='train'&&!S.quest.prog?qa+' / '+qt+$t(' подх.'):pct(qa,qt)+'%')+'</span></div><div class="bar '+(S.quest.claimed?'ok':'')+'"><i style="width:'+pct(qa,qt)+$t('%"></i></div><div class="qh" style="margin-top:14px"><b>Врата дня</b><span class="')+(gc>=S.gates.length?'dn':'')+'">'+(gc>=S.gates.length?$t('зачищены'):(S.gates.some(g=>g.red)?$t('красные'):$t('ранг ')+S.gates.map(g=>RANKS[g.ri].r).join(', '))+' · '+Math.floor(gPart(S.gates.find(g=>g.st!=='cleared')||S.gates[0])*100)+'%')+$t('</span></div><div class="qh" style="margin-top:14px"><b>Ежедневный уход</b><span class="')+(careT().teeth&&careT().face?'dn':'')+'">'+((careT().teeth?1:0)+(careT().face?1:0))+$t(' / 2</span></div><div class="row" style="margin-top:12px"><button class="btn pri" data-a="go" data-x="quest">К квесту</button><button class="btn" data-a="go" data-x="gates">К вратам</button><button class="btn" data-a="settings">Настройки</button></div></section>')},
@@ -1802,7 +1818,7 @@ acGoogle(){acIn(()=>CF.google())},
 ins(){sfx.click();insRun()},
 hueNo(){try{localStorage.setItem(KEY+'-nohue','1')}catch(e){}render()},
 insNo(){try{localStorage.setItem(KEY+'-noins','1')}catch(e){}render()},
-upNow(){upGo=true;save(false);if(upW)upW.postMessage('update');setTimeout(()=>location.reload(),4000)},
+upNow(){upRun()},
 acHush(){try{localStorage.setItem(KEY+'-hush','1')}catch(e){}render()},
 async acOut(){if(!AF||AF.w)return;AF.w=true;acDraw();while(cBusy)await sleep(60);await cSync();const bad=cDirty()||cloud!=='ok';AF=null;nextM();if(cAsk)return;
 modal($t('<div class="wh">ВЫЙТИ ИЗ АККАУНТА?</div>')+(bad?$t('<p>Последние изменения ещё не в облаке: нет связи. Если выйти сейчас, прогресс останется на этом устройстве.</p>'):$t('<p>Прогресс останется в аккаунте. С этого устройства он и его копии уберутся, чтобы их не увидел другой человек.</p>')),[{t:$t('Выйти'),cls:'pri',f:()=>{acLeave(!bad)}},{t:$t('Отмена')}])},
