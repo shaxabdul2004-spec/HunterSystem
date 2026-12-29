@@ -897,6 +897,12 @@ html .setc.ok small,html .setc.ok em,html .setc.lo small,html .setc.lo em,html .
 .dub{background:rgba(130,150,185,.24)}
 .bar{background:rgba(130,150,185,.24)}
 .setc{background:rgba(130,150,185,.17)}
+/* колесо: .wtx был занят подписями графика, из-за этого кнопка сжималась в угол и теряла цену */
+.wbox .wtx{display:block;margin:0;font-size:15px}
+@media(max-width:340px){.wh>span{flex:0 1 auto;white-space:normal;text-align:right}}
+/* iPhone: Safari показывает страницу и над шапкой, под часами, — закрываем это место */
+header.top{overflow:visible}
+header.top::after{content:'';position:absolute;left:0;right:0;bottom:100%;height:160px;background:#04060d;pointer-events:none}
 </style></head><div id="fx" aria-hidden="true"></div><div id="app"></div><div id="ov"></div><div id="toasts"></div><div id="tm"></div>
 <script id="state" type="application/json">null</script>
 <script id="main">{
@@ -1225,6 +1231,10 @@ if(document.readyState==='complete')go();else addEventListener('load',go)}
 if(isApp()&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 /* Samsung Internet в тёмном режиме перекрашивает любые сайты, узнать об этом со страницы нельзя: один раз подсказываем */
 function hueCard(){let h=false;try{h=!!localStorage.getItem(KEY+'-nohue')}catch(e){}if(h||!/SamsungBrowser/i.test(navigator.userAgent))return '';return $t('<section class="win"><div class="wh">ЦВЕТА ТУСКЛЫЕ?</div><p class="sub">Тёмный режим браузера Samsung перекрашивает Систему. Выключи тёмный режим в меню браузера или открой сайт в Chrome.</p><div class="row"><button class="btn" data-a="hueNo">Понятно</button></div></section>')}
+/* Надпись на секторе колеса: подбираем размер под ширину сектора, длинную делим на две строки */
+let wlC=null;const wlW=t=>{wlC=wlC||document.createElement('canvas').getContext('2d');wlC.font='italic 900 100px '+(getComputedStyle(document.documentElement).getPropertyValue('--fd')||'sans-serif');return wlC.measureText(t).width/100+.12};
+function wheelLabel(t,i){if(typeof LD!=='undefined'&&LD)t=lgText(t);const fit=(s,r,m)=>{let z=m;while(z>7&&z*wlW(s)>2*(r-z*.42)*.414-7)z-=.5;return z},ln=(s,r,z)=>'<text x="100" y="'+f1(100-r)+'" text-anchor="middle" dominant-baseline="central" font-weight="900" font-size="'+z+'" fill="#fff">'+s+'</text>';
+let o=ln(t,72,fit(t,72,17));const k=t.lastIndexOf(' ');if(k>0&&fit(t,72,17)<13){const a=t.slice(0,k),b=t.slice(k+1),z=Math.min(fit(a,79,15),fit(b,64,15));o=ln(a,79,z)+ln(b,64,z)}return '<g transform="rotate('+((i+.5)*45)+' 100 100)">'+o+'</g>'}
 /* ---------- вход в Систему: имя, уровень, снаряжение, цель, срок ---------- */
 let HL=null;
 function hello(){HL={s:0,n:S.name,l:'',e:'',g:'',t:'',w:0,to:''};modal('<div id="hl">'+hlHtml()+'</div>',[],'hlm')}
@@ -1618,7 +1628,7 @@ function petStage(p,big){const R=RAR[p.r];return '<div class="stage r'+p.r+'" st
 /* ---------- колесо фортуны, привязанность, испытания недели, карточка ---------- */
 const WHEEL=[{t:'+20 маны',c:'#6a3df0',w:22,f:()=>addStones(20)},{t:'+100 XP',c:'#1683e0',w:18,f:()=>gainXp(100)},{t:'Свиток',c:'#2fae6a',w:10,f:()=>{S.inv.reroll++}},{t:'+40 маны',c:'#9156ff',w:14,f:()=>addStones(40)},{t:'Эликсир',c:'#e0459f',w:8,f:()=>{S.inv.elixir++}},{t:'+200 XP',c:'#1fb0e8',w:10,f:()=>gainXp(200)},{t:'Кристалл',c:'#13a8c9',w:8,f:()=>{S.inv.gem++}},{t:'ДЖЕКПОТ',c:'#e8a800',w:3,f:()=>addStones(250)}];
 let wheelRot=0,spinning=false;
-function wheelSvg(){let o='';const R=96,cx=100,cy=100;WHEEL.forEach((w,i)=>{const a1=(i*45-90)*Math.PI/180,a2=((i+1)*45-90)*Math.PI/180,am=((i+.5)*45-90)*Math.PI/180;o+='<path d="M'+cx+' '+cy+'L'+f1(cx+R*Math.cos(a1))+' '+f1(cy+R*Math.sin(a1))+'A'+R+' '+R+' 0 0 1 '+f1(cx+R*Math.cos(a2))+' '+f1(cy+R*Math.sin(a2))+'Z" fill="'+w.c+'" stroke="#07080e" stroke-width="3"/>';o+='<text x="'+f1(cx+62*Math.cos(am))+'" y="'+f1(cy+62*Math.sin(am))+'" transform="rotate('+((i+.5)*45)+' '+f1(cx+62*Math.cos(am))+' '+f1(cy+62*Math.sin(am))+')" text-anchor="middle" dominant-baseline="middle" font-family="Sofia Sans Extra Condensed,Exo 2,sans-serif" font-style="italic" font-weight="900" font-size="'+(w.t.length>7?15:17)+'" fill="#fff">'+w.t+'</text>'});
+function wheelSvg(){let o='';const R=96,cx=100,cy=100;WHEEL.forEach((w,i)=>{const a1=(i*45-90)*Math.PI/180,a2=((i+1)*45-90)*Math.PI/180,am=((i+.5)*45-90)*Math.PI/180;o+='<path d="M'+cx+' '+cy+'L'+f1(cx+R*Math.cos(a1))+' '+f1(cy+R*Math.sin(a1))+'A'+R+' '+R+' 0 0 1 '+f1(cx+R*Math.cos(a2))+' '+f1(cy+R*Math.sin(a2))+'Z" fill="'+w.c+'" stroke="#07080e" stroke-width="3"/>';o+=wheelLabel(w.t,i)});
 for(let i=0;i<16;i++){const a=i*22.5*Math.PI/180;o+='<circle cx="'+f1(cx+R*Math.cos(a))+'" cy="'+f1(cy+R*Math.sin(a))+'" r="2.4" fill="#fff" opacity=".9"/>'}
 return $t('<div class="wheel"><svg viewBox="0 0 200 200" aria-label="Колесо фортуны"><circle cx="100" cy="100" r="99" fill="#05070f" stroke="#ffd36b" stroke-width="2"/><g id="whl" style="transform:rotate(')+wheelRot+'deg)">'+o+'</g><circle cx="100" cy="100" r="22" fill="#05070f" stroke="#ffd36b" stroke-width="3"/><path d="M100 86l4 9h9l-7 6 3 9-9-5-9 5 3-9-7-6h9z" fill="#ffd36b"/></svg><div class="wptr"></div></div>'}
 const bondLv=id=>Math.min(10,Math.floor(Math.sqrt((S.bond[id]||0)/50)));
