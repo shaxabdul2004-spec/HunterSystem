@@ -33,10 +33,12 @@ Only the owner of an account can read these through the app. The owner of the Fi
 
 ## Files
 
-`index.html` is the app, `lang/` the translations, `img/` the pictures, `icons/` the logo and the share picture, `privacy.html` and `terms.html` the legal pages, `config.js` the Firebase keys, `cloud.js` the sign-in and saving code. `cloud.js` is built from `src/cloud.src.js`:
+`index.html` is the app, `sw.js` keeps an offline copy of it, `lang/` the translations, `img/` the pictures, `icons/` the logo and the share picture, `privacy.html` and `terms.html` the legal pages, `config.js` the Firebase keys, `cloud.js` the sign-in and saving code. `cloud.js` is built from `src/cloud.src.js`:
 
 ```bash
 npm install firebase esbuild && npx esbuild src/cloud.src.js --bundle --minify --format=iife --target=es2020 --define:__TEST__=false --outfile=cloud.js
 ```
 
 If the site's address changes, update the `og:url` and `og:image` addresses near the top of `index.html`, or shared links will lose their picture.
+
+`sw.js` carries a version made from the contents of all files. After any change to the site it must get a new version name (`syswo-…`), or players keep the old copy.
