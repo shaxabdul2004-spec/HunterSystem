@@ -2,7 +2,7 @@
    Progress is not here: it lives in localStorage and, with an account, in Firestore.
    Other apps at this web address may clear all saved copies (hunter-system does on update), so the page asks to
    "fill" on every start and missing files are fetched again. Only copies named syswo-* are ever deleted here. */
-const V = 'syswo-840a938789', FONTS = 'syswo-fonts';
+const V = 'syswo-433763f53f', FONTS = 'syswo-fonts';
 const CORE = ["./", "config.js", "cloud.js", "manifest.webmanifest", "icons/favicon-48.png", "icons/icon-192.png", "lang/en.js", "lang/es.js", "lang/fr.js", "lang/hi.js", "lang/zh.js"];
 const REST = ["privacy.html", "terms.html", "img/bo-0.webp", "img/bo-1.webp", "img/bo-2.webp", "img/bo-3.webp", "img/bo-4.webp", "img/bo-5.webp", "img/bo-6.webp", "img/gi-a.webp", "img/gi-b.webp", "img/gi-c.webp", "img/gi-d.webp", "img/gi-n.webp", "img/gi-s.webp", "img/im-quest.webp", "img/im-status.webp", "img/pi-azz.webp", "img/pi-bunny.webp", "img/pi-dragon.webp", "img/pi-echo.webp", "img/pi-eclipse.webp", "img/pi-fox.webp", "img/pi-ghost.webp", "img/pi-hedge.webp", "img/pi-ihor.webp", "img/pi-kaira.webp", "img/pi-owl.webp", "img/pi-peng.webp", "img/pi-phoenix.webp", "img/pi-slime.webp", "img/rest.webp", "img/rk-a-s.webp", "img/rk-a.webp", "img/rk-b-s.webp", "img/rk-b.webp", "img/rk-c-s.webp", "img/rk-c.webp", "img/rk-d-s.webp", "img/rk-d.webp", "img/rk-e-s.webp", "img/rk-e.webp", "img/rk-n-s.webp", "img/rk-n.webp", "img/rk-s-s.webp", "img/rk-s.webp", "img/wh-hub.png", "img/wh-ptr.png"];
 const abs = p => new URL(p, self.registration.scope).href;
